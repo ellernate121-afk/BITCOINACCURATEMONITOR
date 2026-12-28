@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>BITCOINACCURATEMONITOR</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">&#8383;</span>
+      <div>
+        <div class="brand-name">BITCOIN ACCURATE</div>
+        <div class="brand-sub">MONITOR</div>
+      </div>
+    </div>
+    <div class="live-pill" id="livePill"><span class="dot"></span><span id="liveText">STARTING</span></div>
+  </header>
+
+  <main>
+    <div id="banner" class="banner hidden"></div>
+
+    <!-- LIVE -->
+    <section id="tab-live" class="tab active">
+      <div class="card hero">
+        <div class="row between">
+          <div class="eyebrow">BTC / USD &middot; VENUE MEDIAN (<span id="venueCount">0</span>)</div>
+          <button type="button" class="icon-btn" id="refreshBtn" aria-label="Refresh now">&#8635;</button>
+        </div>
+        <div class="price-row">
+          <div class="price" id="price">&mdash;</div>
+          <div class="change-chip" id="change24">&mdash;</div>
+        </div>
+        <div class="subline" id="updated">Waiting for exchange data...</div>
+
+        <div class="chart-wrap">
+          <svg id="chart" viewBox="0 0 600 190" preserveAspectRatio="none" role="img" aria-label="Bitcoin price chart">
+            <path id="chartArea" d=""></path>
+            <path id="chartLine" d=""></path>
+            <line id="chartLast" x1="0" y1="0" x2="0" y2="0"></line>
+            <circle id="chartDot" cx="0" cy="0" r="4"></circle>
+          </svg>
+          <div id="chartEmpty" class="chart-empty">Loading chart...</div>
+        </div>
+        <div class="chart-meta">
+          <span id="rangeLow">Low &mdash;</span>
+          <span id="rangeChange" class="range-change">&mdash;</span>
+          <span id="rangeHigh">High &mdash;</span>
+        </div>
+        <div class="range-row" id="rangeRow">
+          <button type="button" class="range" data-range="1H">1H</button>
+          <button type="button" class="range active" data-range="24H">24H</button>
+          <button type="button" class="range" data-range="7D">7D</button>
+          <button type="button" class="range" data-range="30D">30D</button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-k">24h high</div><div class="stat-v" id="statHigh">&mdash;</div></div>
+        <div class="stat"><div class="stat-k">24h low</div><div class="stat-v" id="statLow">&mdash;</div></div>
+        <div class="stat"><div class="stat-k">24h volume</div><div class="stat-v" id="statVolume">&mdash;</div></div>
+        <div class="stat"><div class="stat-k">5m move</div><div class="stat-v" id="statM5">&mdash;</div></div>
+        <div class="stat"><div class="stat-k">1h move</div><div class="stat-v" id="statH1">&mdash;</div></div>
+        <div class="stat"><div class="stat-k">Spread (Coinbase)</div><div class="stat-v" id="statSpread">&mdash;</div></div>
+        <div class="stat"><div class="stat-k">Order book</div><div class="stat-v" id="statBook">&mdash;</div></div>
+        <div class="stat"><div class="stat-k">Fear &amp; Greed</div><div class="stat-v" id="statFng">&mdash;</div><div class="stat-s" id="statFngLabel"></div></div>
+      </div>
+
+      <div class="card" id="realityCard">
+        <div class="eyebrow">REALITY CHECK</div>
+        <div class="row between gap8">
+          <h2 id="realityTitle">Checking venues...</h2>
+          <span class="badge neutral" id="realityBadge">WAIT</span>
+        </div>
+        <p class="body-text" id="realityText">The app compares several public exchange feeds before it calls a move real.</p>
+        <div class="facts" id="realityFacts"></div>
+      </div>
+
+      <div class="card">
+        <div class="row between gap8">
+          <h2>Exchanges</h2>
+          <span class="muted small" id="exchangeNote">spot prices</span>
+        </div>
+        <div id="exchangeList" class="exchange-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="row between gap8">
+          <h2>Order book pressure</h2>
+          <span class="muted small">Kraken &middot; top 25 levels</span>
+        </div>
+        <div class="pressure-bar"><div id="bidBar"></div><div id="askBar"></div></div>
+        <div class="row between small pressure-labels">
+          <span class="up" id="bidLabel">Bids &mdash;</span>
+          <span class="down" id="askLabel">Asks &mdash;</span>
+        </div>
+        <p class="muted small" id="bookNote">Waiting for order book data...</p>
+      </div>
+
+      <p class="foot">Prices come from public exchange feeds. They can be delayed or wrong. This app is a monitor, not a trading or investment adviser.</p>
+    </section>
+
+    <!-- DECODE -->
+    <section id="tab-decode" class="tab">
+      <div class="card decode-hero">
+        <div class="eyebrow">MOVE DECODER</div>
+        <h2 id="decodeTitle">Did money just vanish?</h2>
+        <p class="body-text" id="decodeSummary">Load live data on the Live tab first. This page then checks the move against five pieces of evidence.</p>
+        <div class="answer-box">
+          <div class="eyebrow">SHORT ANSWER</div>
+          <p id="decodeAnswer">A price drop does not delete bitcoin. It only means the newest trade happened at a lower price.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Evidence checks</h2>
+        <div id="checks" class="checks">
+          <p class="muted small">No data checked yet.</p>
+        </div>
+      </div>
+
+      <div class="row between gap8 section-head">
+        <h2>Drop calculator</h2>
+        <span class="muted small">paper value only</span>
+      </div>
+      <div class="card calc">
+        <div class="calc-inputs">
+          <label>BTC you hold
+            <input id="calcBtc" type="number" inputmode="decimal" step="any" min="0" value="0.01">
+          </label>
+          <label>Drop %
+            <input id="calcDrop" type="number" inputmode="decimal" step="any" min="0" max="99" value="10">
+          </label>
+        </div>
+        <div id="calcOut" class="calc-out">Waiting for live price...</div>
+        <p class="muted small">This is a simple what-if. Fees, taxes, and slippage are not included. The BTC amount does not change in this example.</p>
+      </div>
+
+      <div class="card">
+        <h2>What the numbers mean</h2>
+        <div class="glossary">
+          <div><b>Last trade</b><span>The price of the newest completed trade. A thin order book can move it fast.</span></div>
+          <div><b>Venue gap</b><span>The percent difference between the highest and lowest exchange price. A small gap is normal.</span></div>
+          <div><b>Order book</b><span>Open buy orders (bids) and sell orders (asks). It shows interest near the current price, not a promise.</span></div>
+          <div><b>Volume</b><span>How much BTC traded. A big move on high volume is more real than a jump on almost no volume.</span></div>
+          <div><b>Fear &amp; Greed</b><span>A daily sentiment survey. It is not a price forecast.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALERTS -->
+    <section id="tab-alerts" class="tab">
+      <div class="card">
+        <div class="row between gap8">
+          <div>
+            <div class="eyebrow">BACKGROUND MONITOR</div>
+            <h2 id="monitorState">Off</h2>
+          </div>
+          <span class="badge neutral" id="monitorBadge">paused</span>
+        </div>
+        <p class="muted small" id="monitorHint">Turn on the monitor to check the market in the background and send a phone notification on a sudden move, a price level, or an exchange gap.</p>
+        <div class="row wrap">
+          <button type="button" class="btn" id="startMonitorBtn">Start monitor</button>
+          <button type="button" class="btn ghost" id="stopMonitorBtn">Stop</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Alert settings</h2>
+        <div class="form-grid">
+          <label>Check every (seconds)
+            <input id="pollSeconds" type="number" inputmode="numeric" min="15" max="300" step="5" value="20">
+          </label>
+          <label>Drop alert, 5 min (%)
+            <input id="alertDrop" type="number" inputmode="decimal" min="0.1" step="0.1" value="2">
+          </label>
+          <label>Rise alert, 5 min (%)
+            <input id="alertRise" type="number" inputmode="decimal" min="0.1" step="0.1" value="2">
+          </label>
+          <label>Exchange gap alert (%)
+            <input id="alertGap" type="number" inputmode="decimal" min="0.1" step="0.05" value="1.25">
+          </label>
+          <label>Price goes above ($)
+            <input id="alertAbove" type="number" inputmode="decimal" min="0" step="1" placeholder="off">
+          </label>
+          <label>Price goes below ($)
+            <input id="alertBelow" type="number" inputmode="decimal" min="0" step="1" placeholder="off">
+          </label>
+        </div>
+        <div class="row wrap">
+          <button type="button" class="btn" id="saveAlertsBtn">Save &amp; apply</button>
+          <span class="muted small" id="alertsSaved"></span>
+        </div>
+        <p class="muted small">Empty or 0 turns a price level off. The background check uses the median of Coinbase, Kraken, and Bitstamp.</p>
+      </div>
+
+      <div class="card">
+        <div class="row between gap8">
+          <h2>Alert history</h2>
+          <button type="button" class="btn small ghost" id="clearAlertsBtn">Clear</button>
+        </div>
+        <div id="alertHistory" class="alert-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Phone limits</h2>
+        <p class="muted small">Android can slow network checks when the phone is asleep or in battery saver. Keep the monitor notification visible. Notifications must be allowed for this app. Background alerts stop if Android force-stops the app or you tap Stop.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottomnav">
+    <button type="button" class="nav-btn active" data-tab="live"><span class="nav-ic">&#9673;</span>Live</button>
+    <button type="button" class="nav-btn" data-tab="decode"><span class="nav-ic">&#8767;</span>Decode</button>
+    <button type="button" class="nav-btn" data-tab="alerts"><span class="nav-ic">&#9873;</span>Alerts</button>
+  </nav>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
