@@ -1,0 +1,80 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Restore app.js from bootstrap archive if needed
+        shell: bash
+        run: |
+          if [ ! -f app/src/main/assets/app.js ] && [ -f _bootstrap/app.b64.aa ]; then
+            cat _bootstrap/app.b64.aa _bootstrap/app.b64.ab _bootstrap/app.b64.ac | base64 -d | gunzip > app/src/main/assets/app.js
+            echo "ba2e7de2227ad56cb474c2bb5a90b1eeb1663c1f6a927d0dbdbba5145f025f5c  app/src/main/assets/app.js" | sha256sum -c -
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add app/src/main/assets/app.js
+            git commit -m "Add assembled app.js [skip ci]"
+            git push
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug --stacktrace
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk BITCOINACCURATEMONITOR.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BITCOINACCURATEMONITOR-apk
+          path: BITCOINACCURATEMONITOR.apk
+
+      - name: Publish release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: BITCOINACCURATEMONITOR v1.0.0
+          body: |
+            Android Bitcoin monitor APK. Minimum Android 8.0. Built for Android 14 and newer.
+
+            Install: download `BITCOINACCURATEMONITOR.apk` on your phone, open it, and allow install from this source if Android asks.
+
+            What it does:
+            - Live BTC/USD price from the median of Coinbase, Kraken, Bitstamp, Bitfinex, and CoinGecko.
+            - Reality check: shows if venues agree or if one feed is off by itself.
+            - Move decoder: checks cross-venue gap, move size, volume, order book, 24h range, and sentiment.
+            - Charts for 1H, 24H, 7D, and 30D.
+            - Drop calculator: see the paper value change without claiming BTC disappeared.
+            - Background monitor with phone alerts for 5-minute moves, price levels, and exchange gaps.
+
+            Limits: public feeds can fail or be delayed. Android can slow background checks in battery saver. This app cannot predict Bitcoin and is not financial advice.
+          files: BITCOINACCURATEMONITOR.apk
+          make_latest: true
